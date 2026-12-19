@@ -1,0 +1,21 @@
+# geo-ready-lint
+
+> Fast, deterministic, zero-dependency CLI and library that checks whether a webpage or local static build is technically legible to AI search engines and citation crawlers.
+
+Use `npx geo-ready-lint <url-or-dir>` for a human report, or add `--json` for machine-readable output. Live URL mode accepts `http://` or `https://`. Local/CI mode accepts a directory with `index.html` and optional `robots.txt` / `llms.txt`. `--timeout <ms>` sets the live request timeout (default `8000`). Exit codes: `0` pass, `1` one or more `error` findings, `2` runtime or input error. Warnings and info findings do not fail a run.
+
+Library exports from the package root: `auditUrl(url, options?)` and `auditDir(dirPath, options?)`.
+
+## Documentation
+
+- [README.md](README.md): Quickstart, CLI flags, and exit codes.
+- [SPEC.md](SPEC.md): Locked v0.1.0 rules, JSON schema, and non-goals.
+
+## Examples
+
+- [Passing site fixture](examples/passing-site/index.html): Local directory expected to pass once rules ship.
+- [Failing site fixture](examples/failing-site/index.html): Local directory expected to surface error findings once rules ship.
+
+## Optional
+
+- [AGENTS.md](AGENTS.md): Contributor rules, architecture boundaries, and the `npm run check` gate.

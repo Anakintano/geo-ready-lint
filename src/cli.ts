@@ -1,0 +1,103 @@
+#!/usr/bin/env node
+import { readFileSync, realpathSync } from "node:fs";
+import { pathToFileURL } from "node:url";
+import { parseArgs } from "node:util";
+import { AuditInputError, auditDir, auditUrl, type AuditResult } from "./audit.js";
+
+const USAGE = `Usage: geo-ready-lint <url-or-dir> [--json] [--timeout <ms>]
+
+  --json           Emit machine-readable JSON
+  --timeout <ms>   Live URL timeout (default: 8000)
+  -h, --help       Print usage
+  -v, --version    Print package version`;
+
+function packageVersion(): string {
+  try {
+    const pkg = JSON.parse(readFileSync(new URL("../package.json", import.meta.url), "utf8")) as {
+      version?: string;
+    };
+    return pkg.version ?? "0.1.0";
+  } catch {
+    return "0.1.0";
+  }
+}
+
+function formatHuman(result: AuditResult): string {
+  const status = result.passed ? "PASS" : "FAIL";
+  return `[${status}] ${result.target} (${result.mode}) errors=${result.summary.errors} warnings=${result.summary.warnings} info=${result.summary.info}`;
+}
+
+export async function runCli(argv: string[]): Promise<0 | 1 | 2> {
+  let parsed;
+  try {
+    parsed = parseArgs({
+      args: argv,
+      allowPositionals: true,
+      options: {
+        json: { type: "boolean", default: false },
+        timeout: { type: "string" },
+        help: { type: "boolean", short: "h", default: false },
+        version: { type: "boolean", short: "v", default: false },
+      },
+    });
+  } catch (err) {
+    console.error(err instanceof Error ? err.message : String(err));
+    console.error(USAGE);
+    return 2;
+  }
+
+  if (parsed.values.help) {
+    console.log(USAGE);
+    return 0;
+  }
+  if (parsed.values.version) {
+    console.log(packageVersion());
+    return 0;
+  }
+
+  const target = parsed.positionals[0];
+  if (!target || parsed.positionals.length > 1) {
+    console.error(USAGE);
+    return 2;
+  }
+
+  let timeout = 8000;
+  if (parsed.values.timeout !== undefined) {
+    timeout = Number(parsed.values.timeout);
+    if (!Number.isFinite(timeout) || timeout <= 0) {
+      console.error("Error: --timeout must be a positive number of milliseconds.");
+      return 2;
+    }
+  }
+
+  try {
+    const isUrl = /^https?:\/\//i.test(target);
+    const result = isUrl
+      ? await auditUrl(target, { timeout })
+      : await auditDir(target, { timeout });
+    console.log(parsed.values.json ? JSON.stringify(result, null, 2) : formatHuman(result));
+    return result.passed ? 0 : 1;
+  } catch (err) {
+    const message = err instanceof Error ? err.message : String(err);
+    if (parsed.values.json) {
+      console.log(JSON.stringify({ error: message }, null, 2));
+    } else {
+      console.error(`Error: ${message}`);
+    }
+    return err instanceof AuditInputError || err instanceof Error ? 2 : 2;
+  }
+}
+
+let isMain = false;
+if (process.argv[1]) {
+  try {
+    isMain = import.meta.url === pathToFileURL(realpathSync(process.argv[1])).href;
+  } catch {
+    isMain = false;
+  }
+}
+if (isMain) {
+  runCli(process.argv.slice(2)).then((code) => {
+    process.exitCode = code;
+  });
+}
