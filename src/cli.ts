@@ -24,7 +24,14 @@ function packageVersion(): string {
 
 function formatHuman(result: AuditResult): string {
   const status = result.passed ? "PASS" : "FAIL";
-  return `[${status}] ${result.target} (${result.mode}) errors=${result.summary.errors} warnings=${result.summary.warnings} info=${result.summary.info}`;
+  const lines = [
+    `[${status}] ${result.target} (${result.mode}) errors=${result.summary.errors} warnings=${result.summary.warnings} info=${result.summary.info}`,
+  ];
+  for (const item of result.findings) {
+    lines.push(`  ${item.severity.toUpperCase()} [${item.id}] ${item.message}`);
+    lines.push(`    ${item.hint}`);
+  }
+  return lines.join("\n");
 }
 
 export async function runCli(argv: string[]): Promise<0 | 1 | 2> {
@@ -84,7 +91,7 @@ export async function runCli(argv: string[]): Promise<0 | 1 | 2> {
     } else {
       console.error(`Error: ${message}`);
     }
-    return err instanceof AuditInputError || err instanceof Error ? 2 : 2;
+    return 2;
   }
 }
 

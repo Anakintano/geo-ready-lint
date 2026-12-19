@@ -44,7 +44,7 @@
   "scripts": {
     "lint": "node scripts/lint.mjs",
     "typecheck": "tsc --noEmit && tsc -p tsconfig.test.json --noEmit",
-    "test": "tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js && node examples/run-examples.mjs",
+    "test": "node -e \"require('node:fs').rmSync('dist-test',{recursive:true,force:true})\" && tsc -p tsconfig.test.json && node --test dist-test/test/*.test.js && node examples/run-examples.mjs",
     "build": "tsc",
     "check": "npm run lint && npm run typecheck && npm test && npm run build",
     "prepublishOnly": "npm run check"
