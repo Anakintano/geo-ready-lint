@@ -1,4 +1,4 @@
-# SPEC.md — `geo-ready-lint` (v0.1.0)
+# SPEC.md — `geo-ready-lint` (v0.1.1)
 
 **Repository:** `github.com/wzohny/geo-ready-lint`  
 **Package:** `geo-ready-lint` (npm, MIT License)  
@@ -19,10 +19,11 @@ It surfaces high-signal technical issues—blocked AI search bots, JavaScript-on
 
 ### CLI
 ```bash
-npx geo-ready-lint <url-or-dir> [--json] [--timeout <ms>]
+npx geo-ready-lint <url-or-dir> [--json] [--fail-on-warn] [--timeout <ms>]
 ```
 - `<url-or-dir>`: An `http://` or `https://` URL (live URL mode) or a local directory containing `index.html` and optional `robots.txt` / `llms.txt` (local/CI mode).
 - `--json`: Emit machine-readable JSON to stdout instead of formatted terminal output.
+- `--fail-on-warn`: Treat `warn` findings as a CLI failure. Default remains error-only. `info` findings never fail a run. Finding severities, summary counts, and library `AuditResult.passed` stay unchanged; the CLI JSON `passed` field follows the selected policy.
 - `--timeout <ms>`: Request timeout for live URL mode (default: `8000`).
 
 ### Library Exports (`src/index.ts`)
@@ -30,8 +31,8 @@ npx geo-ready-lint <url-or-dir> [--json] [--timeout <ms>]
 - `auditDir(dirPath: string, options?: AuditOptions): Promise<AuditResult>`
 
 ### Exit Codes
-- `0` — Pass (zero `error` findings; `warn` and `info` findings do not fail)
-- `1` — Validation findings (one or more `error` findings)
+- `0` — Pass (zero `error` findings; `warn` findings do not fail unless `--fail-on-warn` is set; `info` findings never fail)
+- `1` — Validation findings (one or more `error` findings, or one or more `warn` findings with `--fail-on-warn`)
 - `2` — Runtime, network, or invalid-argument error
 
 ---
@@ -64,6 +65,8 @@ Every finding returns `{ id, severity, message, hint }`, where `hint` is a one-s
 ---
 
 ## 4. JSON Output Schema
+
+Library results set `passed` from `error` findings only. CLI `--json` uses the same shape; with `--fail-on-warn`, `passed` is also `false` when any `warn` finding is present.
 
 ```json
 {

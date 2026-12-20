@@ -41,7 +41,7 @@ JSON-LD may be a single object, a top-level array, or an `@graph` array.
 ## Documentation
 
 - [README.md](README.md): 60-second quickstart, rule table, and exit codes.
-- [SPEC.md](SPEC.md): Locked v0.1.0 interface, rule set, JSON schema, and non-goals.
+- [SPEC.md](SPEC.md): Locked interface, rule set, JSON schema, and non-goals.
 
 ## Examples
 
