@@ -15,6 +15,7 @@ Audit a live `http://` or `https://` URL, or a local directory that contains `in
 
 - `<url-or-dir>`: Live URL or local directory
 - `--json`: Machine-readable JSON on stdout
+- `--fail-on-warn`: Exit 1 on warnings as well as errors; the audit report is unchanged
 - `--timeout <ms>`: Live URL request timeout (default: `8000`)
 - `--help`, `-h`: Print usage
 - `--version`, `-v`: Print package version
@@ -48,9 +49,11 @@ const local = await auditDir("./dist");
 
 ## Exit Codes
 
-- `0`: Pass (zero `error` findings; `warn` and `info` do not fail)
-- `1`: One or more `error` findings
+- `0`: No blocking findings (warnings pass by default; info always passes)
+- `1`: One or more `error` findings, or a `warn` finding with `--fail-on-warn`
 - `2`: Runtime, network, or invalid-argument error
+
+With `--fail-on-warn`, the process can exit 1 even if the audit report still says PASS.
 
 ## Development
 

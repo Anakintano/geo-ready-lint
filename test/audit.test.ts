@@ -1,5 +1,8 @@
 import assert from "node:assert/strict";
+import { spawnSync } from "node:child_process";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { createServer } from "node:http";
+import { tmpdir } from "node:os";
 import path from "node:path";
 import { test } from "node:test";
 import { fileURLToPath } from "node:url";
@@ -29,6 +32,31 @@ test("CLI exit codes are 0, 1, and 2", async () => {
   assert.equal(await runCli([failing, "--json"]), 1);
   assert.equal(await runCli([]), 2);
   assert.equal(await runCli([path.join(root, "examples", "missing-site")]), 2);
+});
+
+test("--fail-on-warn changes only the exit status of a warning report", async (t) => {
+  const site = await mkdtemp(path.join(tmpdir(), "geo-ready-lint-"));
+  t.after(() => rm(site, { recursive: true, force: true }));
+  await writeFile(path.join(site, "index.html"), "<h1>Warnings-only fixture</h1>");
+
+  const cli = fileURLToPath(new URL("../src/cli.js", import.meta.url));
+  const run = (...args: string[]) => spawnSync(process.execPath, [cli, ...args], { encoding: "utf8" });
+  const normal = run(site, "--json");
+  const strict = run(site, "--json", "--fail-on-warn");
+  assert.equal(normal.status, 0, normal.stderr);
+  assert.equal(strict.status, 1, strict.stderr);
+  assert.equal(strict.stdout, normal.stdout);
+  const report = JSON.parse(strict.stdout);
+  assert.equal(report.summary.errors, 0);
+  assert.ok(report.summary.warnings > 0);
+
+  const info = run(passing, "--json", "--fail-on-warn");
+  assert.equal(info.status, 0, info.stderr);
+  assert.equal(JSON.parse(info.stdout).summary.warnings, 0);
+  assert.ok(JSON.parse(info.stdout).summary.info > 0);
+  assert.equal(run(failing, "--json", "--fail-on-warn").status, 1);
+  assert.equal(run(path.join(site, "missing"), "--fail-on-warn").status, 2);
+  assert.equal(run(site, "--fail-on-warn", "--unknown").status, 2);
 });
 
 test("auditUrl reads page HTML, robots.txt, llms.txt, and X-Robots-Tag", async () => {
