@@ -33,8 +33,8 @@ Error: `BOT_SEARCH_BLOCKED`, `HEADER_NOINDEX`, `EMPTY_JS_SHELL`, `JSONLD_INVALID
 Warn: `ROBOTS_UNREACHABLE` (live only), `MISSING_H1`, `MISSING_META_DESC`, `JSONLD_MISSING`, `CANONICAL_MISSING`.
 Info: `BOT_TRAINING_BLOCKED`, `ENTITY_SIGNALS_WEAK`, `LLMS_TXT_STATUS`, `SITEMAP_STATUS`.
 
-Search bots checked: `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `ChatGPT-User`.
-Training bots checked: `GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`.
+Search bots checked: `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `ChatGPT-User`, `DuckAssistBot`.
+Training bots checked: `GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`, `Meta-ExternalAgent`, `Amazonbot`, `Bytespider`.
 JSON-LD may be a single object, a top-level array, or an `@graph` array.
 
 ## Documentation
