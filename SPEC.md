@@ -1,4 +1,4 @@
-# SPEC.md — `geo-ready-lint` (v0.1.1)
+# SPEC.md — `geo-ready-lint` (v0.1.2)
 
 **Repository:** `github.com/wzohny/geo-ready-lint`  
 **Package:** `geo-ready-lint` (npm, MIT License)  
