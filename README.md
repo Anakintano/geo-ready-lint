@@ -33,10 +33,10 @@ const local = await auditDir("./dist");
 
 | ID | Severity | What it checks |
 | :--- | :--- | :--- |
-| `BOT_SEARCH_BLOCKED` | error | `robots.txt` blocks `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, or `ChatGPT-User` |
+| `BOT_SEARCH_BLOCKED` | error | `robots.txt` blocks `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `ChatGPT-User`, or `DuckAssistBot` |
 | `HEADER_NOINDEX` | error | `X-Robots-Tag` or `<meta name="robots">` contains `noindex` or `none` |
 | `ROBOTS_UNREACHABLE` | warn | Live `robots.txt` is missing or not HTTP 200 |
-| `BOT_TRAINING_BLOCKED` | info | `robots.txt` blocks `GPTBot`, `ClaudeBot`, `Google-Extended`, or `CCBot` |
+| `BOT_TRAINING_BLOCKED` | info | `robots.txt` blocks `GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`, `Meta-ExternalAgent`, `Amazonbot`, or `Bytespider` |
 | `EMPTY_JS_SHELL` | error | Fewer than 50 visible words plus an SPA mount node or JS-required `<noscript>` |
 | `MISSING_H1` | warn | No `<h1>` with visible text in raw HTML |
 | `MISSING_META_DESC` | warn | Missing or empty meta description |
