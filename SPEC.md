@@ -42,10 +42,10 @@ npx geo-ready-lint <url-or-dir> [--json] [--fail-on-warn] [--timeout <ms>]
 Every finding returns `{ id, severity, message, hint }`, where `hint` is a one-sentence plain-English fix.
 
 ### A. AI Crawler Access (`robots.txt` & Headers)
-- `BOT_SEARCH_BLOCKED` (`error`): `robots.txt` disallows one or more AI search/citation crawlers (`OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `ChatGPT-User`) for the target path.
+- `BOT_SEARCH_BLOCKED` (`error`): `robots.txt` disallows one or more AI search/citation crawlers (`OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `ChatGPT-User`, `DuckAssistBot`) for the target path.
 - `HEADER_NOINDEX` (`error`): HTTP `X-Robots-Tag` header or `<meta name="robots">` contains `noindex` or `none`.
 - `ROBOTS_UNREACHABLE` (`warn`): `robots.txt` is missing or returns non-200 (live URL mode).
-- `BOT_TRAINING_BLOCKED` (`info`): `robots.txt` disallows AI training crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`). Informational only so teams distinguish training blocks from search blocks.
+- `BOT_TRAINING_BLOCKED` (`info`): `robots.txt` disallows AI training crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`, `Meta-ExternalAgent`, `Amazonbot`, `Bytespider`). Informational only so teams distinguish training blocks from search blocks.
 
 ### B. Raw HTML & JS-Shell Readiness
 - `EMPTY_JS_SHELL` (`error`): Raw HTML has fewer than 50 visible text words *and* contains SPA mount markers (`id="root"`, `id="app"`, `id="__next"`, `id="__nuxt"`) or a `<noscript>` JS-required notice.
