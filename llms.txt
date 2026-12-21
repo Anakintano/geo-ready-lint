@@ -36,6 +36,7 @@ Info: `BOT_TRAINING_BLOCKED`, `ENTITY_SIGNALS_WEAK`, `LLMS_TXT_STATUS`, `SITEMAP
 Search bots checked: `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `ChatGPT-User`.
 Training bots checked: `GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`.
 JSON-LD may be a single object, a top-level array, or an `@graph` array.
+For Article, NewsArticle, or BlogPosting nodes, `ENTITY_SIGNALS_WEAK` reports missing author, publication date, or modification date.
 
 ## Documentation
 

@@ -42,7 +42,7 @@ const local = await auditDir("./dist");
 | `JSONLD_INVALID` | error | JSON-LD fails to parse or omits `@context` / `@type` (`@graph` and top-level arrays are accepted) |
 | `JSONLD_MISSING` | warn | No `application/ld+json` block |
 | `CANONICAL_MISSING` | warn | Missing canonical link, or a non-absolute `href` in live URL mode |
-| `ENTITY_SIGNALS_WEAK` | info | JSON-LD lacks `sameAs`, `url`, `datePublished`, and `dateModified` |
+| `ENTITY_SIGNALS_WEAK` | info | JSON-LD lacks identity/freshness fields, or an article-like entity lacks `author`, `datePublished`, or `dateModified` |
 | `LLMS_TXT_STATUS` | info | Whether `llms.txt` exists and starts with an H1 |
 | `SITEMAP_STATUS` | info | Whether `robots.txt` declares a `Sitemap:` URL |
 
