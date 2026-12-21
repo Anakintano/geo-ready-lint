@@ -1,7 +1,9 @@
 import type { Finding } from "./audit.js";
 
-const SEARCH_BOTS = ["OAI-SearchBot", "PerplexityBot", "Claude-SearchBot", "ChatGPT-User"];
-const TRAINING_BOTS = ["GPTBot", "ClaudeBot", "Google-Extended", "CCBot"];
+const SEARCH_BOTS = ["OAI-SearchBot", "PerplexityBot", "Claude-SearchBot", "ChatGPT-User", "DuckAssistBot"];
+const TRAINING_BOTS = [
+  "GPTBot", "ClaudeBot", "Google-Extended", "CCBot", "Meta-ExternalAgent", "Amazonbot", "Bytespider",
+];
 
 interface Rule {
   allow: boolean;

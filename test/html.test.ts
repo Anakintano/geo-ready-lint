@@ -72,3 +72,28 @@ test("live mode flags a relative canonical href", () => {
   </head><body><h1>Live page</h1><p>${"word ".repeat(60)}</p></body></html>`;
   assert.equal(ids(html, true).includes("CANONICAL_MISSING"), true);
 });
+
+test("Article-like JSON-LD requires its own author and freshness fields", () => {
+  const context = "https://schema.org";
+  const date = "2026-12-01";
+  const complete = {
+    "@type": "Article", author: { "@type": "Person", name: "Example Author" },
+    datePublished: date, dateModified: date,
+  };
+  const signals = (data: unknown) =>
+    inspectHtml(`<script type="application/ld+json">${JSON.stringify(data)}</script>`, { live: false })
+      .filter((finding) => finding.id === "ENTITY_SIGNALS_WEAK");
+
+  for (const field of ["author", "datePublished", "dateModified"]) {
+    const result = signals({ "@context": context, ...complete, [field]: null });
+    assert.equal(result.length, 1, field);
+    assert.equal(result[0]?.severity, "info");
+  }
+
+  assert.deepEqual(signals({ "@context": context, "@graph": [complete] }), []);
+  const blog = { ...complete, "@type": ["WebPage", "BlogPosting"], author: [] };
+  assert.equal(signals([{ "@context": context, ...complete }, blog]).length, 1);
+  const news = { ...complete, "@type": "NewsArticle", dateModified: "" };
+  assert.equal(signals({ "@context": context, "@graph": [complete, news] }).length, 1);
+  assert.deepEqual(signals({ "@context": context, "@type": "WebPage", url: "https://example.com/" }), []);
+});

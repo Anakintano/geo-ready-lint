@@ -60,6 +60,25 @@ function isRecord(value: unknown): value is Record<string, unknown> {
   return Boolean(value) && typeof value === "object" && !Array.isArray(value);
 }
 
+const ARTICLE_TYPES = new Set(["Article", "NewsArticle", "BlogPosting"]);
+const ARTICLE_FIELDS = ["author", "datePublished", "dateModified"];
+
+function hasArticleField(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(hasArticleField);
+  if (typeof value === "string") return value.trim().length > 0;
+  return isRecord(value) && Object.keys(value).length > 0;
+}
+
+function articleSignalsWeak(value: unknown): boolean {
+  if (Array.isArray(value)) return value.some(articleSignalsWeak);
+  if (!isRecord(value)) return false;
+  const type = value["@type"];
+  const types = Array.isArray(type) ? type : [type];
+  return (types.some((entry) => typeof entry === "string" && ARTICLE_TYPES.has(entry))
+    && ARTICLE_FIELDS.some((field) => !hasArticleField(value[field])))
+    || articleSignalsWeak(value["@graph"]);
+}
+
 function hasLdType(value: Record<string, unknown>): boolean {
   if ("@type" in value) return true;
   const graph = value["@graph"];
@@ -130,7 +149,9 @@ export function inspectHtml(html: string, options: HtmlInspectOptions): Finding[
   if (parsedBlocks.length > 0 && !invalid) {
     const keys = new Set<string>();
     for (const block of parsedBlocks) walkJson(block, keys);
-    if (!["sameAs", "url", "datePublished", "dateModified"].some((key) => keys.has(key))) {
+    if (parsedBlocks.some(articleSignalsWeak)) {
+      findings.push(finding("ENTITY_SIGNALS_WEAK", "info", "Article JSON-LD is missing author, datePublished, or dateModified.", "Add the author, publication date, and last modified date to each Article, NewsArticle, or BlogPosting."));
+    } else if (!["sameAs", "url", "datePublished", "dateModified"].some((key) => keys.has(key))) {
       findings.push(finding("ENTITY_SIGNALS_WEAK", "info", "JSON-LD is missing identity or freshness fields such as sameAs, url, datePublished, or dateModified.", "Add at least one of sameAs, url, datePublished, or dateModified to the JSON-LD entity."));
     }
   }

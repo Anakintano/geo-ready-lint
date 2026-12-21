@@ -52,3 +52,24 @@ Sitemap: https://example.com/sitemap.xml
   assert.equal(findings.find((item) => item.id === "BOT_SEARCH_BLOCKED")?.severity, "error");
   assert.equal(findings.find((item) => item.id === "BOT_TRAINING_BLOCKED")?.severity, "info");
 });
+
+test("added crawler rules distinguish search errors from training info", () => {
+  const robots = `
+User-agent: dUcKaSsIsTbOt
+User-agent: Meta-ExternalAgent
+User-agent: Amazonbot
+User-agent: Bytespider
+Disallow: /private
+`;
+  assert.deepEqual(
+    inspectRobots(robots, "/private/notes").map(({ id, severity, message }) => [id, severity, message]),
+    [
+      ["BOT_SEARCH_BLOCKED", "error", "robots.txt blocks DuckAssistBot on /private/notes"],
+      ["BOT_TRAINING_BLOCKED", "info", "robots.txt blocks training crawler Meta-ExternalAgent on /private/notes"],
+      ["BOT_TRAINING_BLOCKED", "info", "robots.txt blocks training crawler Amazonbot on /private/notes"],
+      ["BOT_TRAINING_BLOCKED", "info", "robots.txt blocks training crawler Bytespider on /private/notes"],
+      ["SITEMAP_STATUS", "info", "robots.txt does not declare a Sitemap URL."],
+    ],
+  );
+  assert.deepEqual(inspectRobots(robots, "/public").map(({ id }) => id), ["SITEMAP_STATUS"]);
+});
