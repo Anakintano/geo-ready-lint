@@ -7,24 +7,25 @@
 ## Usage
 
 ```bash
-npx geo-ready-lint <url-or-dir> [--json] [--timeout <ms>]
+npx geo-ready-lint <url-or-dir-or-html-file> [--json] [--timeout <ms>]
 ```
 
-- `<url-or-dir>`: `http://` or `https://` URL for live mode, or a local directory containing `index.html` and optional `robots.txt` / `llms.txt`.
+- `<url-or-dir-or-html-file>`: Live `http://` or `https://` URL, local directory containing `index.html`, or a single `.html` file. Local audits read optional `robots.txt` and `llms.txt` next to the HTML file.
 - `--json`: emit the SPEC JSON object to stdout instead of the human report.
 - `--timeout <ms>`: live request timeout. Default `8000`.
 - `--help` / `-h` and `--version` / `-v` are also supported.
 
 Exit codes: `0` pass with zero `error` findings, `1` one or more `error` findings, `2` runtime, network, or invalid-argument error. `warn` and `info` findings never fail a run.
 
-JSON fields: `target`, `mode` (`url` or `dir`), `passed`, `summary.errors`, `summary.warnings`, `summary.info`, and `findings[]` of `{ id, severity, message, hint }`.
+JSON fields: `target`, `mode` (`url`, `dir`, or `file`), `passed`, `summary.errors`, `summary.warnings`, `summary.info`, and `findings[]` of `{ id, severity, message, hint }`.
 
 Library:
 
 ```ts
-import { auditDir, auditUrl } from "geo-ready-lint";
+import { auditDir, auditFile, auditUrl } from "geo-ready-lint";
 await auditUrl("https://example.com", { timeout: 8000 });
 await auditDir("./dist");
+await auditFile("./dist/about.html");
 ```
 
 ## Rules

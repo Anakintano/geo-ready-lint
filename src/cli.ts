@@ -1,10 +1,11 @@
 #!/usr/bin/env node
-import { readFileSync, realpathSync } from "node:fs";
+import { readFileSync, realpathSync, statSync } from "node:fs";
+import { extname } from "node:path";
 import { pathToFileURL } from "node:url";
 import { parseArgs } from "node:util";
-import { AuditInputError, auditDir, auditUrl, type AuditResult } from "./audit.js";
+import { AuditInputError, auditDir, auditFile, auditUrl, type AuditResult } from "./audit.js";
 
-const USAGE = `Usage: geo-ready-lint <url-or-dir> [--json] [--timeout <ms>]
+const USAGE = `Usage: geo-ready-lint <url-or-dir-or-html-file> [--json] [--timeout <ms>]
 
   --json           Emit machine-readable JSON
   --timeout <ms>   Live URL timeout (default: 8000)
@@ -79,9 +80,11 @@ export async function runCli(argv: string[]): Promise<0 | 1 | 2> {
 
   try {
     const isUrl = /^https?:\/\//i.test(target);
+    const isHtmlFile = !isUrl && extname(target).toLowerCase() === ".html"
+      && !statSync(target, { throwIfNoEntry: false })?.isDirectory();
     const result = isUrl
       ? await auditUrl(target, { timeout })
-      : await auditDir(target, { timeout });
+      : isHtmlFile ? await auditFile(target) : await auditDir(target, { timeout });
     console.log(parsed.values.json ? JSON.stringify(result, null, 2) : formatHuman(result));
     return result.passed ? 0 : 1;
   } catch (err) {
