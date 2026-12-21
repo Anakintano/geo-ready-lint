@@ -7,15 +7,16 @@
 ## Usage
 
 ```bash
-npx geo-ready-lint <url-or-dir> [--json] [--timeout <ms>]
+npx geo-ready-lint <url-or-dir> [--json] [--fail-on-warn] [--timeout <ms>]
 ```
 
 - `<url-or-dir>`: `http://` or `https://` URL for live mode, or a local directory containing `index.html` and optional `robots.txt` / `llms.txt`.
 - `--json`: emit the SPEC JSON object to stdout instead of the human report.
+- `--fail-on-warn`: also fail the CLI on warnings. The JSON `passed` field reflects this policy without changing finding severities.
 - `--timeout <ms>`: live request timeout. Default `8000`.
 - `--help` / `-h` and `--version` / `-v` are also supported.
 
-Exit codes: `0` pass with zero `error` findings, `1` one or more `error` findings, `2` runtime, network, or invalid-argument error. `warn` and `info` findings never fail a run.
+Exit codes: `0` pass, `1` one or more errors or a warning with `--fail-on-warn`, `2` runtime, network, or invalid-argument error. Warnings pass by default. Informational findings never fail a run.
 
 JSON fields: `target`, `mode` (`url` or `dir`), `passed`, `summary.errors`, `summary.warnings`, `summary.info`, and `findings[]` of `{ id, severity, message, hint }`.
 
@@ -33,15 +34,15 @@ Error: `BOT_SEARCH_BLOCKED`, `HEADER_NOINDEX`, `EMPTY_JS_SHELL`, `JSONLD_INVALID
 Warn: `ROBOTS_UNREACHABLE` (live only), `MISSING_H1`, `MISSING_META_DESC`, `JSONLD_MISSING`, `CANONICAL_MISSING`.
 Info: `BOT_TRAINING_BLOCKED`, `ENTITY_SIGNALS_WEAK`, `LLMS_TXT_STATUS`, `SITEMAP_STATUS`.
 
-Search bots checked: `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `ChatGPT-User`.
-Training bots checked: `GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`.
+Search bots checked: `OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `ChatGPT-User`, `DuckAssistBot`.
+Training bots checked: `GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`, `Meta-ExternalAgent`, `Amazonbot`, `Bytespider`.
 JSON-LD may be a single object, a top-level array, or an `@graph` array.
 For Article, NewsArticle, or BlogPosting nodes, `ENTITY_SIGNALS_WEAK` reports missing author, publication date, or modification date.
 
 ## Documentation
 
 - [README.md](README.md): 60-second quickstart, rule table, and exit codes.
-- [SPEC.md](SPEC.md): Locked v0.1.0 interface, rule set, JSON schema, and non-goals.
+- [SPEC.md](SPEC.md): Locked interface, rule set, JSON schema, and non-goals.
 
 ## Examples
 

@@ -1,4 +1,4 @@
-# SPEC.md — `geo-ready-lint` (v0.1.0)
+# SPEC.md — `geo-ready-lint` (v0.1.2)
 
 **Repository:** `github.com/wzohny/geo-ready-lint`  
 **Package:** `geo-ready-lint` (npm, MIT License)  
@@ -19,10 +19,11 @@ It surfaces high-signal technical issues—blocked AI search bots, JavaScript-on
 
 ### CLI
 ```bash
-npx geo-ready-lint <url-or-dir> [--json] [--timeout <ms>]
+npx geo-ready-lint <url-or-dir> [--json] [--fail-on-warn] [--timeout <ms>]
 ```
 - `<url-or-dir>`: An `http://` or `https://` URL (live URL mode) or a local directory containing `index.html` and optional `robots.txt` / `llms.txt` (local/CI mode).
 - `--json`: Emit machine-readable JSON to stdout instead of formatted terminal output.
+- `--fail-on-warn`: Treat `warn` findings as a CLI failure. Default remains error-only. `info` findings never fail a run. Finding severities, summary counts, and library `AuditResult.passed` stay unchanged; the CLI JSON `passed` field follows the selected policy.
 - `--timeout <ms>`: Request timeout for live URL mode (default: `8000`).
 
 ### Library Exports (`src/index.ts`)
@@ -30,8 +31,8 @@ npx geo-ready-lint <url-or-dir> [--json] [--timeout <ms>]
 - `auditDir(dirPath: string, options?: AuditOptions): Promise<AuditResult>`
 
 ### Exit Codes
-- `0` — Pass (zero `error` findings; `warn` and `info` findings do not fail)
-- `1` — Validation findings (one or more `error` findings)
+- `0` — Pass (zero `error` findings; `warn` findings do not fail unless `--fail-on-warn` is set; `info` findings never fail)
+- `1` — Validation findings (one or more `error` findings, or one or more `warn` findings with `--fail-on-warn`)
 - `2` — Runtime, network, or invalid-argument error
 
 ---
@@ -41,10 +42,10 @@ npx geo-ready-lint <url-or-dir> [--json] [--timeout <ms>]
 Every finding returns `{ id, severity, message, hint }`, where `hint` is a one-sentence plain-English fix.
 
 ### A. AI Crawler Access (`robots.txt` & Headers)
-- `BOT_SEARCH_BLOCKED` (`error`): `robots.txt` disallows one or more AI search/citation crawlers (`OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `ChatGPT-User`) for the target path.
+- `BOT_SEARCH_BLOCKED` (`error`): `robots.txt` disallows one or more AI search/citation crawlers (`OAI-SearchBot`, `PerplexityBot`, `Claude-SearchBot`, `ChatGPT-User`, `DuckAssistBot`) for the target path.
 - `HEADER_NOINDEX` (`error`): HTTP `X-Robots-Tag` header or `<meta name="robots">` contains `noindex` or `none`.
 - `ROBOTS_UNREACHABLE` (`warn`): `robots.txt` is missing or returns non-200 (live URL mode).
-- `BOT_TRAINING_BLOCKED` (`info`): `robots.txt` disallows AI training crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`). Informational only so teams distinguish training blocks from search blocks.
+- `BOT_TRAINING_BLOCKED` (`info`): `robots.txt` disallows AI training crawlers (`GPTBot`, `ClaudeBot`, `Google-Extended`, `CCBot`, `Meta-ExternalAgent`, `Amazonbot`, `Bytespider`). Informational only so teams distinguish training blocks from search blocks.
 
 ### B. Raw HTML & JS-Shell Readiness
 - `EMPTY_JS_SHELL` (`error`): Raw HTML has fewer than 50 visible text words *and* contains SPA mount markers (`id="root"`, `id="app"`, `id="__next"`, `id="__nuxt"`) or a `<noscript>` JS-required notice.
@@ -64,6 +65,8 @@ Every finding returns `{ id, severity, message, hint }`, where `hint` is a one-s
 ---
 
 ## 4. JSON Output Schema
+
+Library results set `passed` from `error` findings only. CLI `--json` uses the same shape; with `--fail-on-warn`, `passed` is also `false` when any `warn` finding is present.
 
 ```json
 {
